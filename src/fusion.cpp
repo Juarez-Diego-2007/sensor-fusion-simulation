@@ -1,8 +1,15 @@
 
+/*
+ * File: fusion.cpp
+ * Purpose: Implements weighted-average sensor fusion and weight validation.
+ * Owner: Diego
+ */
+
 #include "fusion.h"
 #include <stdexcept>
 
-// Calculate weighted average of two sensor readings
+// Task 2 - Owner: Diego
+// Calculates the weighted average of two sensor readings after validating weights.
 double FusionEngine::weightedAverage(
     double reading1,
     double weight1,

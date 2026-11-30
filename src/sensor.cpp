@@ -1,9 +1,16 @@
 
+/*
+ * File: sensor.cpp
+ * Purpose: Implements sensor initialization and noisy reading generation.
+ * Owner: Diego
+ */
+
 #include "sensor.h"
 #include <stdexcept>
 #include <random>
 
-// Constructor
+// Task 1 - Owner: Diego
+// Initializes the sensor and validates its noise level and weight.
 Sensor::Sensor(string sensorName, double noise, double sensorWeight)
     : name(sensorName),
       noiseLevel(noise),
@@ -15,7 +22,8 @@ Sensor::Sensor(string sensorName, double noise, double sensorWeight)
     }
 }
 
-// Generate a simulated sensor reading
+// Task 1 - Owner: Diego
+// Generates a noisy reading based on the actual distance.
 double Sensor::generateReading(double actualDistance) {
 
     normal_distribution<double> distribution(0.0, noiseLevel);
@@ -25,12 +33,14 @@ double Sensor::generateReading(double actualDistance) {
     return actualDistance + randomNoise;
 }
 
-// Return sensor weight
+// Task 1 - Owner: Diego
+// Returns the sensor's weight.
 double Sensor::getWeight() const {
     return weight;
 }
 
-// Return sensor name
+// Task 1 - Owner: Diego
+// Returns the sensor's name.
 string Sensor::getName() const {
     return name;
 }

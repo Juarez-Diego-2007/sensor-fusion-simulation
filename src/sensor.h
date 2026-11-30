@@ -1,4 +1,10 @@
 
+/*
+ * File: sensor.h
+ * Purpose: Declares the Sensor class and its public interface.
+ * Owner: Diego
+ */
+
 #ifndef SENSOR_H
 #define SENSOR_H
 
@@ -16,14 +22,20 @@ private:
     mt19937 generator;
 
 public:
-    // Constructor
+    // Task 1 - Owner: Diego
+    // Initializes the sensor with its name, noise level, and weight.
     Sensor(string sensorName, double noise, double sensorWeight);
 
-    // Generate a simulated sensor reading
+    // Task 1 - Owner: Diego
+    // Generates a noisy reading based on the actual distance.
     double generateReading(double actualDistance);
 
-    // Get sensor information
+    // Task 1 - Owner: Diego
+    // Returns the sensor's weight.
     double getWeight() const;
+
+    // Task 1 - Owner: Diego
+    // Returns the sensor's name.
     string getName() const;
 };
 

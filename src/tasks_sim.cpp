@@ -1,4 +1,11 @@
 
+/*
+ * File: tasks_sim.cpp
+ * Purpose: Implements menu tasks for generating sensor readings
+ * and calculating fused estimates.
+ * Owner: Diego
+ */
+
 #include <iostream>
 #include <iomanip>
 #include "tasks.h"
@@ -8,7 +15,8 @@
 
 using namespace std;
 
-// Task 1: Generate sensor readings
+// Task 1 - Owner: Diego
+// Generates sensor readings and saves them for use by other tasks.
 void generateSensorReadings() {
 
     double actualDistance = 100.0;
@@ -48,8 +56,8 @@ void generateSensorReadings() {
     cout << "\nReadings saved successfully.\n";
 }
 
-
-// Task 2: Calculate fused estimate
+// Task 2 - Owner: Diego
+// Calculates and saves the weighted fused estimate using the stored readings.
 void calculateFusedEstimate() {
 
     if (!lastSimulation.available) {
