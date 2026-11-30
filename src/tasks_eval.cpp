@@ -1,4 +1,11 @@
 
+/*
+ * File: tasks_eval.cpp
+ * Purpose: Implements error evaluation, simulation scenarios,
+ * and saved simulation result display.
+ * Owner: Anthony Santana
+ */
+
 #include "tasks.h"
 #include "evaluator.h"
 #include "sensor.h"
@@ -10,14 +17,15 @@
 
 using namespace std;
 
+// Shared state - Anthony: Stores the latest simulation results for all tasks.
 LastSimulation lastSimulation;
-
 
 
 // ============================================
 // TASK 3: CALCULATE ESTIMATION ERRORS
 // ============================================
 
+// Task 3 - Anthony: Calculates and compares errors using saved simulation results.
 void calculateEstimationErrors() {
 
     if (!lastSimulation.available) {
@@ -59,11 +67,11 @@ void calculateEstimationErrors() {
 }
 
 
-
 // ============================================
 // TASK 4: RUN LOW-NOISE SCENARIO
 // ============================================
 
+// Task 4 - Anthony: Runs, evaluates and saves a low-noise simulation.
 void runLowNoiseScenario() {
 
     double actualDistance = 100.0;
@@ -127,6 +135,7 @@ void runLowNoiseScenario() {
 // TASK 5: RUN HIGH-NOISE SCENARIO
 // ============================================
 
+// Task 5 - Anthony: Runs, evaluates and saves a high-noise simulation.
 void runHighNoiseScenario() {
 
     double actualDistance = 100.0;
@@ -190,6 +199,7 @@ void runHighNoiseScenario() {
 // TASK 6: RUN OUTLIER SCENARIO
 // ============================================
 
+// Task 6 - Anthony: Simulates a 40 cm sensor fault and evaluates fusion accuracy.
 void runOutlierScenario() {
 
     double actualDistance = 100.0;
@@ -255,11 +265,11 @@ void runOutlierScenario() {
 }
 
 
-
 // ============================================
 // TASK 7: DISPLAY SIMULATION RESULTS
 // ============================================
 
+// Task 7 - Anthony: Displays the latest saved readings, weights, fusion and errors.
 void displaySimulationResults() {
 
     if (!lastSimulation.available) {
@@ -308,4 +318,3 @@ void displaySimulationResults() {
 
     evaluation.printReport();
 }
-

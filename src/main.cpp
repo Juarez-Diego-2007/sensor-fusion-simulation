@@ -1,14 +1,23 @@
 
+/*
+ * File: main.cpp
+ * Purpose: Displays the main menu, handles user input,
+ * and calls the selected task.
+ * Owner: Anthony Santana
+ */
+
 #include <iostream>
 #include <limits>
 #include "tasks.h"
 
 using namespace std;
 
+// Menu (Tasks 1-7) - Anthony: Validates user input and executes selected tasks.
 int main() {
     int choice;
     bool running = true;
 
+    // Continue displaying the menu until the user exits.
     while (running) {
 
         cout << "\n========== SENSOR-FUSION SYSTEM ==========\n";
@@ -23,17 +32,22 @@ int main() {
         cout << "==========================================\n";
         cout << "Enter your choice: ";
 
+        // Validate numeric input and handle input stream errors.
         if (!(cin >> choice)) {
+
+            // Exit the loop if the end of the input stream is reached.
             if (cin.eof()) {
                 break;
             }
 
+            // Clear the error state and discard invalid input.
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cout << "Invalid input. Please enter a number.\n";
             continue;
         }
 
+        // Execute the task corresponding to the user's menu selection.
         switch (choice) {
             case 1:
                 generateSensorReadings();
@@ -63,11 +77,13 @@ int main() {
                 displaySimulationResults();
                 break;
 
+            // Exit the program when option 0 is selected.
             case 0:
                 cout << "Exiting Sensor-Fusion System.\n";
                 running = false;
                 break;
 
+            // Handle unsupported numeric menu choices.
             default:
                 cout << "Invalid choice. Please try again.\n";
                 break;

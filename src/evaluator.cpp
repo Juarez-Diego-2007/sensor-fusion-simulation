@@ -1,3 +1,10 @@
+
+/*
+ * File: evaluator.cpp
+ * Purpose: Implements absolute error calculations and evaluation output.
+ * Owner: Anthony Santana
+ */
+
 #include "evaluator.h"
 #include <iostream>
 #include <iomanip>
@@ -5,7 +12,7 @@
 
 using namespace std;
 
-// Constructor: calculate the errors for each estimate
+// Task 3 - Anthony: Calculates and stores the absolute errors for all three estimates.
 Evaluation::Evaluation(double actualDistance,
                        double sensor1Reading,
                        double sensor2Reading,
@@ -16,12 +23,12 @@ Evaluation::Evaluation(double actualDistance,
     fusedError = absoluteError(actualDistance, fusedEstimate);
 }
 
-// Calculate absolute error
+// Task 3 - Anthony: Calculates the absolute difference from ground truth.
 double Evaluation::absoluteError(double actual, double measured) {
     return fabs(actual - measured);
 }
 
-// Display and compare the errors
+// Task 3 - Anthony: Displays estimation errors and compares fusion accuracy.
 void Evaluation::printReport() const {
 
     cout << fixed << setprecision(2);

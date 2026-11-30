@@ -1,3 +1,9 @@
+/*
+ * File: evaluator.h
+ * Purpose: Declares the Evaluation class and error calculation interface.
+ * Owner: Anthony Santana
+ */
+
 #ifndef EVALUATOR_H
 #define EVALUATOR_H
 
@@ -8,17 +14,17 @@ private:
     double fusedError;
 
 public:
-    // Constructor
+    // Task 3 - Anthony: Initializes the absolute errors for both sensors and fusion.
     Evaluation(double actualDistance,
                double sensor1Reading,
                double sensor2Reading,
                double fusedEstimate);
 
-    // Calculate absolute error
+    // Task 3 - Anthony: Calculates the absolute error between actual and measured values.
     static double absoluteError(double actual,
                                 double measured);
 
-    // Display and compare errors
+    // Task 3 - Anthony: Displays estimation errors and compares sensor accuracy.
     void printReport() const;
 };
 
