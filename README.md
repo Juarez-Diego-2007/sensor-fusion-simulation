@@ -1,137 +1,165 @@
 # Sensor-Fusion Simulation
 
-**EECE 2140 — Iteration 4: Implementation, Testing, and Final Documentation**
+**Course:** EECE 2140  
+**Project:** Sensor-Fusion Simulation  
+**Iteration:** 4 – Implementation, Testing, and Final Documentation
 
-**Project Team:** Diego Juarez (Project Leader) and Anthony Santana  
-**Repository:** https://github.com/Juarez-Diego-2007/sensor-fusion-simulation
+## Team Members
 
----
+- **Diego Juarez** – Project Leader
+- **Anthony Santana** – Implementation Lead
 
 ## Project Overview
 
-This project is a C++17 text-based sensor-fusion simulation that models two sensors measuring the distance to an obstacle.
+The Sensor-Fusion Simulation is a C++17 console application that models two sensors measuring the same physical quantity. Each sensor generates a reading with configurable noise, and the program combines the readings using a weighted-average fusion algorithm.
 
-Each sensor generates a reading containing normally distributed random noise. A weighted-average algorithm combines the two readings into a fused estimate. The program then calculates and compares the absolute errors of the individual sensors and the fused estimate against the known actual distance.
+The application also evaluates sensor accuracy, runs predefined testing scenarios, and stores the most recent simulation results for review.
 
-The simulation demonstrates how sensor noise, reliability weights, and faulty sensor readings can affect estimation accuracy.
+## Features
 
-The program uses software-generated data and does not require physical sensors, external libraries, or graphics.
+The program includes seven main menu options:
 
-## Iteration 4 Project Status
+| Option | Feature |
+|---|---|
+| 1 | Generate sensor readings |
+| 2 | Calculate fused estimate |
+| 3 | Evaluate sensor and fusion errors |
+| 4 | Run low-noise scenario |
+| 5 | Run medium-noise scenario |
+| 6 | Run high-noise scenario |
+| 7 | Display saved simulation results |
+| 0 | Exit the program |
 
-Iteration 4 focused on completing implementation, testing all seven menu options, cross-testing between team members, improving code documentation, and preparing the final project deliverables.
+## Technologies
 
-The team reports that:
+- C++
+- C++17
+- Standard C++ libraries
+- Random number generation
+- Console-based user interface
 
-- All seven menu options were implemented and tested.
-- Normal and invalid-input/edge-case tests were completed.
-- Both team members cross-tested code written by the other member.
-- Integration workflows were tested successfully.
-- The project compiled successfully using C++17 and warning flags.
-- Source-code comments and ownership documentation were updated.
-- The README, Excel project plan, and final PDF report were prepared.
+## How to Compile and Run
 
-Testing screenshots and recorded results are maintained in the Iteration 4 Excel project plan.
+### Linux / macOS
 
-## Requirements
-
-- C++17-compatible compiler (`g++` recommended)
-- Linux, macOS, or Windows with WSL
-- Terminal
-- VS Code or another text editor (optional)
-
-No external libraries are required.
-
-## Build and Run
-
-Open a terminal in the root directory of the repository (the folder containing `src/`).
-
-### Compile
+Open a terminal in the project directory and compile using:
 
 ```bash
 g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/sensor.cpp src/fusion.cpp src/tasks_sim.cpp src/evaluator.cpp src/tasks_eval.cpp -o sensor_fusion
 ```
 
-### Run
-
-On Linux or macOS:
+Run the program:
 
 ```bash
 ./sensor_fusion
 ```
 
-On Windows PowerShell:
+### Windows
 
-```powershell
+Compile the source files using a C++17-compatible compiler. For example, with MinGW:
+
+```bash
+g++ -std=c++17 -Wall -Wextra -pedantic src/main.cpp src/sensor.cpp src/fusion.cpp src/tasks_sim.cpp src/evaluator.cpp src/tasks_eval.cpp -o sensor_fusion.exe
+```
+
+Run:
+
+```bash
 .\sensor_fusion.exe
 ```
 
-Recompile after modifying any C++ source files.
+## System Architecture
 
-## Main Menu
+The project is organized into separate files to keep sensor generation, fusion calculations, evaluation, and menu operations modular.
 
-The program provides seven simulation tasks and an exit option.
+| File | Responsibility |
+|---|---|
+| `main.cpp` | Displays the menu and handles user input |
+| `sensor.h` / `sensor.cpp` | Defines the Sensor class and generates noisy readings |
+| `fusion.h` / `fusion.cpp` | Implements weighted-average sensor fusion |
+| `evaluator.h` / `evaluator.cpp` | Calculates absolute errors and evaluates accuracy |
+| `simulation_state.h` | Stores the most recent simulation results |
+| `tasks.h` | Declares simulation and evaluation task functions |
+| `tasks_sim.cpp` | Implements sensor reading generation and fusion menu tasks |
+| `tasks_eval.cpp` | Implements evaluation, scenarios, and saved results |
 
-| Option | Task | Description |
-|---|---|---|
-| 1 | Generate Sensor Readings | Generates two noisy sensor readings using the actual distance of 100 cm and saves the readings. |
-| 2 | Calculate Fused Estimate | Calculates the weighted average using the saved sensor readings. |
-| 3 | Calculate Estimation Errors | Calculates and compares the absolute errors of both sensors and the fused estimate. |
-| 4 | Run Low-Noise Scenario | Simulates sensors operating with lower noise levels. |
-| 5 | Run High-Noise Scenario | Simulates sensors operating with higher noise levels. |
-| 6 | Run Outlier Scenario | Introduces an artificial 40 cm error to Sensor 2 and evaluates its effect on fusion. |
-| 7 | Display Simulation Results | Displays the most recently saved simulation results. |
-| 0 | Exit Program | Exits the application. |
+## Sensor Fusion Method
 
-### Recommended Workflow
+Each sensor generates a measurement based on the actual value and its configured noise level.
 
-For a standard simulation:
+The fusion engine combines the two sensor readings using a weighted average:
 
-1. Select Option 1 to generate sensor readings.
-2. Select Option 2 to calculate the fused estimate.
-3. Select Option 3 to calculate estimation errors.
-4. Select Option 7 to display the saved results.
-5. Select Option 0 to exit.
+\[
+F = \frac{(R_1 \times W_1) + (R_2 \times W_2)}{W_1 + W_2}
+\]
 
-Options 4, 5, and 6 can be run independently. Option 7 can then be used to display the saved scenario.
+Where:
 
-Simulation results are stored in memory and reset when the program closes.
+- \(F\) = fused estimate
+- \(R_1\), \(R_2\) = sensor readings
+- \(W_1\), \(W_2\) = sensor weights
 
-## Sensor Model and Calculations
+The evaluation component calculates absolute error:
 
-The standard simulation uses:
+\[
+E = |A - M|
+\]
 
-| Parameter | Value |
-|---|---:|
-| Actual distance | 100.0 cm |
-| Sensor 1 weight | 0.7 |
-| Sensor 2 weight | 0.3 |
-| Sensor 1 standard noise level | 2.0 |
-| Sensor 2 standard noise level | 5.0 |
+Where:
 
-### Weighted Average Fusion
+- \(E\) = absolute error
+- \(A\) = actual value
+- \(M\) = measured or fused value
 
-The FusionEngine calculates the weighted estimate using:
+The fusion engine also checks for invalid negative weights and prevents division when the total weight is not positive.
 
-```text
-fused = (weight1 * reading1 + weight2 * reading2)
-        / (weight1 + weight2)
-```
+## Testing and Verification
 
-The implementation validates the sensor weights and rejects negative weights or a nonpositive total weight.
+During Iteration 4, the team reports completing testing and integration of all seven menu options.
 
-### Absolute Error
+Testing included:
 
-The Evaluation class calculates the absolute error:
+- Sensor reading generation
+- Weighted-average fusion calculations
+- Sensor and fusion error evaluation
+- Low-, medium-, and high-noise scenarios
+- Saved simulation results
+- Invalid menu input and edge cases
+- Integration and cross-testing between team members
 
-```text
-absolute_error = abs(actual_distance - estimate)
-```
+Screenshots and testing records were collected in the Iteration 4 Excel project plan.
 
-A smaller absolute error indicates a more accurate estimate for that particular simulation.
+## Team Contributions
 
-Fusion is not guaranteed to outperform both individual sensors on every random run.
+### Diego Juarez – Project Leader
 
-### Simulation Scenarios
+- Coordinated Iteration 4 project activities.
+- Worked on sensor reading generation and fusion functionality.
+- Updated comments and documentation in assigned source files.
+- Tested sensor generation and fusion calculations.
+- Cross-tested evaluation and scenario functionality.
+- Assisted with integration, compilation, and final documentation.
 
-| Scenario
+### Anthony Santana – Implementation Lead
+
+- Worked on evaluation and scenario functionality.
+- Contributed to menu implementation and input handling.
+- Updated comments and documentation in assigned source files.
+- Tested evaluation, scenarios, and saved simulation results.
+- Cross-tested sensor generation and fusion functionality.
+- Updated project documentation and README information.
+
+## Project Documentation
+
+The Iteration 4 documentation is available in the `docs` directory:
+
+- [Iteration 4 Final Report (PDF)](docs/Sensor_Fusion_Iteration4_Final_Report.pdf)
+- [Iteration 4 Final Draft Project Plan (Excel)](docs/Sensor_Fusion_Iteration4_Final_Draft.xlsx)
+
+Previous iteration documentation is also retained in the repository.
+
+## Conclusion
+
+Iteration 4 focused on completing the sensor-fusion simulation, integrating the program modules, testing the seven menu options, and preparing the final project documentation.
+
+The project demonstrates how noisy sensor measurements can be combined using weighted-average fusion and evaluated using absolute error. The modular C++ design supports future improvements, including additional sensors, more advanced fusion algorithms, and expanded testing scenarios.
