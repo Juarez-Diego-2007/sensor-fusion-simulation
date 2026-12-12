@@ -1,313 +1,59 @@
 
 /*
  * File: tasks_eval.cpp
- * Purpose: Implements error evaluation, simulation scenarios,
- * and saved simulation result display.
- * Owner: Anthony Santana
+ * Purpose: Implements evaluation, simulation scenarios,
+ *          and saved simulation results.
+ * Owner: Anthony Santana Ortega
  */
 
-#include "tasks.h"
-#include "evaluator.h"
-#include "sensor.h"
-#include "fusion.h"
-#include "simulation_state.h"
 #include <iostream>
 #include <iomanip>
 #include <string>
 
+#include "tasks.h"
+#include "sensor.h"
+#include "fusion.h"
+#include "evaluator.h"
+#include "simulation_state.h"
+#include "config.h"
+
 using namespace std;
 
-// Shared state - Anthony: Stores the latest simulation results for all tasks.
-LastSimulation lastSimulation;
+// Shared simulation data used by all menu tasks.
+LastSimulation lastSimulation{};
 
+// Displays the measurements stored in the latest sample.
+static void printMeasurements() {
 
-// ============================================
-// TASK 3: CALCULATE ESTIMATION ERRORS
-// ============================================
-
-// Task 3 - Anthony: Calculates and compares errors using saved simulation results.
-void calculateEstimationErrors() {
-
-    if (!lastSimulation.available) {
-        cout << "\nNo sensor readings available.\n";
-        cout << "Please run option 1 first.\n";
-        return;
-    }
-
-    if (!lastSimulation.fusedAvailable) {
-        cout << "\nFused estimate has not been calculated.\n";
-        cout << "Please run option 2 first.\n";
-        return;
-    }
-
-    cout << fixed << setprecision(2);
-
-    cout << "\n========== ESTIMATION ERRORS ==========\n";
-
-    cout << "Actual Distance: "
-         << lastSimulation.actualDistance << " cm\n";
-
-    cout << "Sensor 1 Reading: "
-         << lastSimulation.reading1 << " cm\n";
-
-    cout << "Sensor 2 Reading: "
-         << lastSimulation.reading2 << " cm\n";
-
-    cout << "Fused Estimate: "
-         << lastSimulation.fusedEstimate << " cm\n";
-
-    Evaluation evaluation(
-        lastSimulation.actualDistance,
-        lastSimulation.reading1,
-        lastSimulation.reading2,
-        lastSimulation.fusedEstimate
-    );
-
-    evaluation.printReport();
-}
-
-
-// ============================================
-// TASK 4: RUN LOW-NOISE SCENARIO
-// ============================================
-
-// Task 4 - Anthony: Runs, evaluates and saves a low-noise simulation.
-void runLowNoiseScenario() {
-
-    double actualDistance = 100.0;
-
-    // Create sensors with low noise levels
-    Sensor sensor1("Sensor 1", 0.5, 0.7);
-    Sensor sensor2("Sensor 2", 1.0, 0.3);
-
-    // Generate sensor readings
-    double reading1 = sensor1.generateReading(actualDistance);
-    double reading2 = sensor2.generateReading(actualDistance);
-
-    // Calculate weighted-average fused estimate
-    double fusedEstimate = FusionEngine::weightedAverage(
-        reading1, sensor1.getWeight(),
-        reading2, sensor2.getWeight()
-    );
-
-    // Save the results for option 7
-    lastSimulation = {
-        true,
-        "Low-Noise Scenario",
-        actualDistance,
-        reading1,
-        reading2,
-        fusedEstimate,
-        sensor1.getWeight(),
-        sensor2.getWeight()
-    };
-
-    // Display simulation information
-    cout << "\n========== LOW-NOISE SCENARIO ==========\n";
-
-    cout << fixed << setprecision(2);
-
-    cout << "Actual Distance: "
-         << actualDistance << " cm\n";
-
-    cout << "Sensor 1 Reading: "
-         << reading1 << " cm\n";
-
-    cout << "Sensor 2 Reading: "
-         << reading2 << " cm\n";
-
-    cout << "Fused Estimate: "
-         << fusedEstimate << " cm\n";
-
-    // Calculate and display errors
-    Evaluation evaluation(
-        actualDistance,
-        reading1,
-        reading2,
-        fusedEstimate
-    );
-
-    evaluation.printReport();
-}
-
-
-// ============================================
-// TASK 5: RUN HIGH-NOISE SCENARIO
-// ============================================
-
-// Task 5 - Anthony: Runs, evaluates and saves a high-noise simulation.
-void runHighNoiseScenario() {
-
-    double actualDistance = 100.0;
-
-    // Create sensors with high noise levels
-    Sensor sensor1("Sensor 1", 8.0, 0.7);
-    Sensor sensor2("Sensor 2", 15.0, 0.3);
-
-    // Generate sensor readings
-    double reading1 = sensor1.generateReading(actualDistance);
-    double reading2 = sensor2.generateReading(actualDistance);
-
-    // Calculate weighted-average fused estimate
-    double fusedEstimate = FusionEngine::weightedAverage(
-        reading1, sensor1.getWeight(),
-        reading2, sensor2.getWeight()
-    );
-
-    // Save the results for option 7
-    lastSimulation = {
-        true,
-        "High-Noise Scenario",
-        actualDistance,
-        reading1,
-        reading2,
-        fusedEstimate,
-        sensor1.getWeight(),
-        sensor2.getWeight()
-    };
-
-    // Display simulation information
-    cout << "\n========== HIGH-NOISE SCENARIO ==========\n";
-
-    cout << fixed << setprecision(2);
-
-    cout << "Actual Distance: "
-         << actualDistance << " cm\n";
-
-    cout << "Sensor 1 Reading: "
-         << reading1 << " cm\n";
-
-    cout << "Sensor 2 Reading: "
-         << reading2 << " cm\n";
-
-    cout << "Fused Estimate: "
-         << fusedEstimate << " cm\n";
-
-    // Calculate and display errors
-    Evaluation evaluation(
-        actualDistance,
-        reading1,
-        reading2,
-        fusedEstimate
-    );
-
-    evaluation.printReport();
-}
-
-
-// ============================================
-// TASK 6: RUN OUTLIER SCENARIO
-// ============================================
-
-// Task 6 - Anthony: Simulates a 40 cm sensor fault and evaluates fusion accuracy.
-void runOutlierScenario() {
-
-    double actualDistance = 100.0;
-
-    // Create two sensors with different noise levels
-    Sensor sensor1("Sensor 1", 2.0, 0.7);
-    Sensor sensor2("Sensor 2", 5.0, 0.3);
-
-    // Generate sensor readings
-    double reading1 = sensor1.generateReading(actualDistance);
-    double reading2 = sensor2.generateReading(actualDistance);
-
-    // Simulate a faulty sensor with a large added error
-    reading2 += 40.0;
-
-    // Calculate the fused estimate
-    double fusedEstimate = FusionEngine::weightedAverage(
-        reading1, sensor1.getWeight(),
-        reading2, sensor2.getWeight()
-    );
-
-    // Save the results for option 7
-    lastSimulation = {
-        true,
-        "Outlier Scenario (Sensor 2 Faulty)",
-        actualDistance,
-        reading1,
-        reading2,
-        fusedEstimate,
-        sensor1.getWeight(),
-        sensor2.getWeight()
-    };
-
-    // Display simulation information
-    cout << "\n========== OUTLIER SCENARIO ==========\n";
-
-    cout << fixed << setprecision(2);
-
-    cout << "Actual Distance: "
-         << actualDistance << " cm\n";
-
-    cout << "Sensor 1 Reading: "
-         << reading1 << " cm\n";
-
-    cout << "Sensor 2 Reading (Faulty): "
-         << reading2 << " cm\n";
-
-    cout << "Fused Estimate: "
-         << fusedEstimate << " cm\n";
-
-    cout << "\nWARNING: Sensor 2 contains an artificial "
-         << "40 cm measurement error.\n";
-
-    // Calculate and compare errors
-    Evaluation evaluation(
-        actualDistance,
-        reading1,
-        reading2,
-        fusedEstimate
-    );
-
-    evaluation.printReport();
-}
-
-
-// ============================================
-// TASK 7: DISPLAY SIMULATION RESULTS
-// ============================================
-
-// Task 7 - Anthony: Displays the latest saved readings, weights, fusion and errors.
-void displaySimulationResults() {
-
-    if (!lastSimulation.available) {
-        cout << "\nNo simulation results available.\n";
-        cout << "Please run a simulation first.\n";
-        return;
-    }
-
-    cout << fixed << setprecision(2);
-
-    cout << "\n========== SIMULATION RESULTS ==========\n";
+    cout << fixed << setprecision(Config::OUTPUT_PRECISION);
 
     cout << "Scenario: "
          << lastSimulation.scenario << "\n";
 
-    cout << "Actual Distance: "
+    cout << "Actual distance: "
          << lastSimulation.actualDistance << " cm\n";
 
-    cout << "Sensor 1 Reading: "
+    cout << "Sensor 1 reading: "
          << lastSimulation.reading1 << " cm\n";
 
-    cout << "Sensor 2 Reading: "
+    cout << "Sensor 2 reading: "
          << lastSimulation.reading2 << " cm\n";
 
-    cout << "Sensor 1 Weight: "
+    cout << "Sensor 1 weight: "
          << lastSimulation.weight1 << "\n";
 
-    cout << "Sensor 2 Weight: "
+    cout << "Sensor 2 weight: "
          << lastSimulation.weight2 << "\n";
 
-    if (!lastSimulation.fusedAvailable) {
-        cout << "\nFused estimate not calculated yet.\n";
-        cout << "Select option 2 to calculate it.\n";
-        return;
-    }
+    if (lastSimulation.fusedAvailable) {
 
-    cout << "Fused Estimate: "
-         << lastSimulation.fusedEstimate << " cm\n";
+        cout << "Fused estimate: "
+             << lastSimulation.fusedEstimate << " cm\n";
+    }
+}
+
+// Evaluates the saved sensor and fusion measurements.
+static void printEvaluation() {
 
     Evaluation evaluation(
         lastSimulation.actualDistance,
@@ -317,4 +63,203 @@ void displaySimulationResults() {
     );
 
     evaluation.printReport();
+}
+
+// Reusable function for executing a simulation scenario.
+// faultOffset represents an additional Sensor 2 error in cm.
+static void runScenario(
+    const string& scenarioName,
+    Sensor& sensor1,
+    Sensor& sensor2,
+    double faultOffset = 0.0
+) {
+
+    double actualDistance = Config::ACTUAL_DISTANCE_CM;
+
+    // Generate both sensor readings.
+    double reading1 =
+        sensor1.generateReading(actualDistance);
+
+    double reading2 =
+        sensor2.generateReading(actualDistance);
+
+    // Apply an artificial fault when requested.
+    reading2 += faultOffset;
+
+    double weight1 = sensor1.getWeight();
+    double weight2 = sensor2.getWeight();
+
+    // Calculate the weighted-average fused estimate.
+    double fusedEstimate =
+        FusionEngine::weightedAverage(
+            reading1,
+            weight1,
+            reading2,
+            weight2
+        );
+
+    // Save the complete simulation.
+    lastSimulation.available = true;
+    lastSimulation.scenario = scenarioName;
+
+    lastSimulation.actualDistance = actualDistance;
+
+    lastSimulation.reading1 = reading1;
+    lastSimulation.reading2 = reading2;
+
+    lastSimulation.weight1 = weight1;
+    lastSimulation.weight2 = weight2;
+
+    lastSimulation.fusedEstimate = fusedEstimate;
+    lastSimulation.fusedAvailable = true;
+
+    cout << fixed << setprecision(Config::OUTPUT_PRECISION);
+
+    cout << "\n--- " << scenarioName << " Scenario ---\n";
+
+    if (faultOffset != 0.0) {
+
+        cout << "Sensor 2 fault offset: +"
+             << faultOffset << " cm\n";
+    }
+
+    // Display measurements and evaluate accuracy.
+    printMeasurements();
+
+    cout << "\n--- Accuracy Evaluation ---\n";
+
+    printEvaluation();
+
+    cout << "\nSimulation results saved successfully.\n";
+}
+
+// Task 3 - Owner: Anthony
+// Calculates estimation errors using the saved sample.
+void calculateEstimationErrors() {
+
+    if (!lastSimulation.available) {
+
+        cout << "\nNo sensor readings available.\n";
+        cout << "Please run option 1 first.\n";
+
+        return;
+    }
+
+    if (!lastSimulation.fusedAvailable) {
+
+        cout << "\nFused estimate not available.\n";
+        cout << "Please run option 2 first.\n";
+
+        return;
+    }
+
+    cout << "\n--- Estimation Errors ---\n";
+
+    printMeasurements();
+    printEvaluation();
+}
+
+// Task 4 - Owner: Anthony
+// Runs a simulation using reduced measurement noise.
+void runLowNoiseScenario() {
+
+    static Sensor sensor1(
+        "Sensor 1",
+        Config::LOW_NOISE_1_CM,
+        Config::SENSOR_1_WEIGHT,
+        Config::SENSOR_1_SEED
+    );
+
+    static Sensor sensor2(
+        "Sensor 2",
+        Config::LOW_NOISE_2_CM,
+        Config::SENSOR_2_WEIGHT,
+        Config::SENSOR_2_SEED
+    );
+
+    runScenario(
+        "Low Noise",
+        sensor1,
+        sensor2
+    );
+}
+
+// Task 5 - Owner: Anthony
+// Runs a simulation using increased measurement noise.
+void runHighNoiseScenario() {
+
+    static Sensor sensor1(
+        "Sensor 1",
+        Config::HIGH_NOISE_1_CM,
+        Config::SENSOR_1_WEIGHT,
+        Config::SENSOR_1_SEED
+    );
+
+    static Sensor sensor2(
+        "Sensor 2",
+        Config::HIGH_NOISE_2_CM,
+        Config::SENSOR_2_WEIGHT,
+        Config::SENSOR_2_SEED
+    );
+
+    runScenario(
+        "High Noise",
+        sensor1,
+        sensor2
+    );
+}
+
+// Task 6 - Owner: Anthony
+// Simulates a faulty sensor using a 40 cm offset.
+void runOutlierScenario() {
+
+    static Sensor sensor1(
+        "Sensor 1",
+        Config::STANDARD_NOISE_1_CM,
+        Config::SENSOR_1_WEIGHT,
+        Config::SENSOR_1_SEED
+    );
+
+    static Sensor sensor2(
+        "Sensor 2",
+        Config::STANDARD_NOISE_2_CM,
+        Config::SENSOR_2_WEIGHT,
+        Config::SENSOR_2_SEED
+    );
+
+    runScenario(
+        "Outlier",
+        sensor1,
+        sensor2,
+        Config::OUTLIER_OFFSET_CM
+    );
+}
+
+// Task 7 - Owner: Anthony
+// Displays the latest saved simulation without
+// generating new sensor measurements.
+void displaySimulationResults() {
+
+    if (!lastSimulation.available) {
+
+        cout << "\nNo saved simulation results available.\n";
+
+        return;
+    }
+
+    cout << "\n--- Saved Simulation Results ---\n";
+
+    printMeasurements();
+
+    if (!lastSimulation.fusedAvailable) {
+
+        cout << "\nFused estimate has not yet been calculated.\n";
+        cout << "Please run option 2 first.\n";
+
+        return;
+    }
+
+    cout << "\n--- Saved Accuracy Evaluation ---\n";
+
+    printEvaluation();
 }

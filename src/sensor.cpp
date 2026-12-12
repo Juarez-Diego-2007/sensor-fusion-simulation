@@ -1,45 +1,68 @@
 
 /*
  * File: sensor.cpp
- * Purpose: Implements sensor initialization and noisy reading generation.
+ * Purpose: Implements sensor generation and validation.
  * Owner: Diego
  */
 
 #include "sensor.h"
 #include <stdexcept>
-#include <random>
+#include <cmath>
 
-// Task 1 - Owner: Diego
-// Initializes the sensor and validates its noise level and weight.
-Sensor::Sensor(string sensorName, double noise, double sensorWeight)
+using namespace std;
+
+// Initializes the sensor using a fixed random seed.
+Sensor::Sensor(string sensorName, double noise,
+               double sensorWeight, unsigned int seed)
     : name(sensorName),
       noiseLevel(noise),
       weight(sensorWeight),
-      generator(random_device{}()) {
+      generator(seed) {
 
-    if (noiseLevel < 0 || weight <= 0) {
-        throw invalid_argument("Noise must be nonnegative and weight must be positive.");
+    // Noise must be finite and nonnegative.
+    if (!isfinite(noiseLevel) || noiseLevel < 0.0) {
+        throw invalid_argument(
+            "Sensor noise must be finite and nonnegative."
+        );
+    }
+
+    // Sensor weight must be finite and positive.
+    if (!isfinite(weight) || weight <= 0.0) {
+        throw invalid_argument(
+            "Sensor weight must be finite and positive."
+        );
     }
 }
 
-// Task 1 - Owner: Diego
-// Generates a noisy reading based on the actual distance.
+// Generates a sensor reading in centimeters.
 double Sensor::generateReading(double actualDistance) {
 
-    normal_distribution<double> distribution(0.0, noiseLevel);
+    if (!isfinite(actualDistance)) {
+        throw invalid_argument(
+            "Actual distance must be finite."
+        );
+    }
 
-    double randomNoise = distribution(generator);
+    // A sensor with zero noise returns the actual distance.
+    if (noiseLevel == 0.0) {
+        return actualDistance;
+    }
 
-    return actualDistance + randomNoise;
+    // Generate normally distributed random noise.
+    normal_distribution<double> distribution(
+        0.0, noiseLevel
+    );
+
+    double noise = distribution(generator);
+
+    return actualDistance + noise;
 }
 
-// Task 1 - Owner: Diego
-// Returns the sensor's weight.
+// Returns the sensor's reliability weight.
 double Sensor::getWeight() const {
     return weight;
 }
 
-// Task 1 - Owner: Diego
 // Returns the sensor's name.
 string Sensor::getName() const {
     return name;

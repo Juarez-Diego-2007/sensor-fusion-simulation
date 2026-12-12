@@ -22,19 +22,18 @@ private:
     mt19937 generator;
 
 public:
-    // Task 1 - Owner: Diego
-    // Initializes the sensor with its name, noise level, and weight.
-    Sensor(string sensorName, double noise, double sensorWeight);
+    // Initializes a sensor with its name, noise in cm,
+    // reliability weight, and fixed random seed.
+    Sensor(string sensorName, double noise,
+           double sensorWeight, unsigned int seed);
 
-    // Task 1 - Owner: Diego
-    // Generates a noisy reading based on the actual distance.
+    // Generates a noisy reading in centimeters
+    // using the actual distance in centimeters.
     double generateReading(double actualDistance);
 
-    // Task 1 - Owner: Diego
-    // Returns the sensor's weight.
+    // Returns the sensor's dimensionless weight.
     double getWeight() const;
 
-    // Task 1 - Owner: Diego
     // Returns the sensor's name.
     string getName() const;
 };
