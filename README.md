@@ -472,15 +472,30 @@ and provides a summary of the completed tests.
 
 ## Reproducibility
 
-The simulation uses normally distributed random noise to generate sensor measurements.
+The simulation uses normally distributed random noise
+with fixed random seeds to ensure reproducibility.
 
-The simulation parameters, ground-truth distance, sensor weights, and fault offset are documented in this README to allow the same operating conditions to be recreated.
+- Sensor 1 random seed: 42
+- Sensor 2 random seed: 43
 
-However, because the current simulation uses randomly initialized measurements, numerical results may differ between program executions.
+All simulation parameters and random seeds are stored
+in `src/config.h`.
 
-A future improvement is to support fixed or user-configurable random seeds so that identical numerical test cases can be reproduced.
+The program uses the C++ mt19937 random-number generator.
 
-Testing screenshots and project records are documented in the Iteration 4 project workbook.
+Repeated program executions using the same menu inputs
+and compiler environment produce identical simulation
+results.
+
+Consecutive measurements within the same execution can
+still produce different readings because the random-number
+generators maintain their internal state.
+
+Reproducibility is verified through the automated C++ tests.
+
+Run the tests using:
+
+    bash tests/run_tests.sh
 
 ## Comparison with Real Sensors
 
