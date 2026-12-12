@@ -426,6 +426,50 @@ These results demonstrate that weighted-average sensor fusion can improve estima
 
 The recorded examples represent individual trials rather than statistical results from repeated simulations.
 
+### Automated Testing
+
+The project includes an automated testing program written in C++17.
+
+The testing program verifies the functionality and mathematical
+accuracy of the sensor-fusion simulation.
+
+#### Requirements
+
+- C++17-compatible compiler (g++)
+- Bash terminal
+
+No external testing libraries or Python dependencies are required.
+
+#### Running the Tests
+
+From the root project directory, execute:
+
+```bash
+bash tests/run_tests.sh
+```
+
+The script compiles the simulation and automated testing program
+before executing the test cases.
+
+#### Automated Test Coverage
+
+- Standard simulation workflow
+- Low-noise scenario
+- High-noise scenario
+- Outlier and sensor fault scenario
+- Weighted-average fusion calculations
+- Absolute estimation error calculations
+- Missing sensor readings
+- Missing fused estimates
+- Missing saved simulation results
+- Invalid numerical input
+- Invalid text input
+- Simulation reproducibility
+- Normal program termination
+
+The testing program displays individual PASS or FAIL results
+and provides a summary of the completed tests.
+
 ## Reproducibility
 
 The simulation uses normally distributed random noise to generate sensor measurements.
