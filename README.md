@@ -3,13 +3,12 @@
 **Course:** EECE 2140 – Computing Fundamentals for Engineers  
 **University:** Northeastern University  
 **Project:** Sensor-Fusion Simulation  
-**Iteration:** 4 – Implementation, Testing, and Final Documentation  
 **Semester:** Fall 2026  
 
 ## Team Members
 
-- **Diego Juarez** – Project Leader
-- **Anthony Santana Ortega** – Implementation Lead
+- **Diego Juarez**
+- **Anthony Santana Ortega** 
 
 ## Project Overview
 
